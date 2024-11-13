@@ -5,8 +5,12 @@
 - AirSim Plugin
 - PX4-Autopilot
 - Ubuntu 22.04 (or WSL 2 with Ubuntu 22.04)
+- Docker
 
 ## 2. Overview
+<details>
+  <summary> Click here to expand</summary>
+
 ### 2.1. Description
 In this scenario, we will simulate a simple setup with one ground control station (GCS) and one unmanned aerial vehicle (UAV). The GCS will monitor the UAV’s telemetry, position, and status through an ad hoc network modeled in ns-3. The UAV will send data such as GPS coordinates, battery status, and health status to the GCS, which responds with control commands as needed.
 
@@ -45,3 +49,80 @@ Here is the basic illustrator of scenario 1:
 Environmental variables in Unreal Engine (e.g., weather conditions, obstacles) can be adjusted to observe how the network and control systems handle different scenarios.  
 
 - **_ns-3 Simulation Logging_**: ns-3 logs network events such as packet loss, latency, and throughput, which can be reviewed after the simulation to evaluate network performance and identify any bottlenecks.
+
+</details>
+
+## 3. Tutorial  
+
+Here are the steps to startup the scenario's setup. Make sure you have already installed and built Unreal Engine 4.27, AirSim and PX4-Autopilot (no need to build PX4 if you are using Docker).  
+
+### 3.1. Start Unreal Engine with AirSim plugin  
+
+<details>
+  <summary> Click here to expand</summary>
+
+- Create a new Unreal Engine project and add the `AirSim/Unreal/Plugins` directory into the project's directory. (Or use the `Blocks` project under the directory `AirSim/Unreal/Environments/Blocks/`).  
+
+- Build and run the project.  
+
+- Inside Unreal Editor UI, go to `Windows -> World Settings` and change the game mode to AirSimGameMode.  
+
+<p align="center">
+  <img src="https://github.com/dukeb1212/uav-netsim/blob/master/image/ue4.27_ui/ue_world_setting.png?raw=true" alt="World Settings" width="45%" />
+  <img src="https://github.com/dukeb1212/uav-netsim/blob/master/image/ue4.27_ui/ue_world_setting_airsim.png?raw=true" alt="AirSim Game Mode" width="45%" />
+</p>
+
+- Click the `Play` button. If you see the output "Waiting for TCP connection", then AirSim is successfully started.
+
+![Game start](https://github.com/dukeb1212/uav-netsim/blob/master/image/ue4.27_ui/ue_game_start_default.png)
+
+</details>
+
+### 3.2. Running with Docker  
+
+<details>
+  <summary> Click here to expand </summary>
+
+#### 3.2.1. Set up the environment variables  
+
+- Create `.env` file inside the `uav-netsim/` directory.
+  
+  ```env
+  AIRSIM_DIR=/path/to/AirSim
+  PX4_DIR=/path/to/PX4-Autopilot
+  WSL_HOST_IP=<WSL-IP-Address> # For WSL user, set to 'localhost' if using Ubuntu OS directly
+
+*To find the WSL IP address, open command prompt in Windows and use `ipconfig`, find the IPv4 address of the WSL interface.*
+
+ - **(For WSL user only)** Set up network route in Windows.
+   Open `Command Prompt` in Administrator mode and run the command *(change the WSL_IP_ADDR to real WSL IP address)*.
+   
+   ```bash
+   route add 172.30.0.0 MASK 255.255.255.0 <WSL_IP_ADDR> METRIC 1 -p  
+
+#### 3.2.2. Set up AirSim Setting
+
+- Copy `settings.json` to `~/Documents/AirSim`.
+
+- **(WSL User)** Add these two values into `settings.json` at the vehicle's settings after `TcpPort`. Change the values to real IP addresses.
+
+   ```json
+   "LocalHostIp": "wsl-ip-addr",
+   "ControlIp": "linux-eth0-addr",
+
+_To find Linux eth0 address, go to Terminal and run the command `ip a`. The address must be in the WSL IP subnet._
+
+#### 3.2.3. Start the setup script
+
+- Inside `uav-netsim` directory, run the command:
+
+	```bash
+	sudo ./docker_setup.sh
+
+![Docker setup](https://github.com/dukeb1212/uav-netsim/blob/master/image/docker/docker_setup.png)
+
+- Wait for the script to finish and then go back to Unreal Engine game screen. If the setup is done right, you should see the connect output on the Unreal Engine screen.
+
+![UE Connected](https://github.com/dukeb1212/uav-netsim/blob/master/image/ue4.27_ui/ue_game_connected.png)
+
+</details>
