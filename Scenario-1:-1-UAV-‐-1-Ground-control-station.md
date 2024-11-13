@@ -33,3 +33,15 @@ Here is the basic illustrator of scenario 1:
     - `tap_uav1`: `10.0.0.3`
     - `veth_host2`: `10.0.0.5`
     - `tap_uav2`: `10.0.0.6`
+
+### 2.3. Data Flow and Communication
+- **_UAV Startup_**: Start an instance of PX4-Autopilot SITL to simulate flight behavior for the UAV. PX4 communicates with AirSim in Unreal Engine through TCP to provide simulation data, such as GPS position and sensor readings.  
+
+- **_GCS and UAV Network Communication_**: The GCS and UAV establish a network link through ns-3’s simulated ad hoc network. Each component’s TAP device interfaces with ns-3, allowing Layer 2 traffic to pass through the ns-3 network, simulating a realistic wireless communication environment.  
+
+- **_Telemetry and Control_**: An AirSim ROS 2 node running inside the UAV environment publishes telemetry data (e.g., location, battery level) to ROS 2 topics. The GCS subscribes to these topics, receiving real-time data updates. The GCS can send commands to the UAV (e.g., change altitude, navigate to a waypoint) through ROS 2, which directs these commands to the UAV’s flight controller. For a more friendly and interactive UI, QGroundControl (QGC) can be used as the GCS interface, providing a visual display of the UAV's position, health, and mission status, enabling users to send direct commands like changing waypoints or adjusting flight mode.  
+
+- **_AirSim and Unreal Engine Integration_**: AirSim visualizes the UAV’s environment and flight path in Unreal Engine, providing a realistic 3D view.
+Environmental variables in Unreal Engine (e.g., weather conditions, obstacles) can be adjusted to observe how the network and control systems handle different scenarios.  
+
+- **_ns-3 Simulation Logging_**: ns-3 logs network events such as packet loss, latency, and throughput, which can be reviewed after the simulation to evaluate network performance and identify any bottlenecks.
