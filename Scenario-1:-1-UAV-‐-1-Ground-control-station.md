@@ -54,7 +54,7 @@ Environmental variables in Unreal Engine (e.g., weather conditions, obstacles) c
 
 ## 3. Tutorial  
 
-Here are the steps to startup the scenario's setup. Make sure you have already installed and built Unreal Engine 4.27, AirSim and PX4-Autopilot (no need to build PX4 if you are using Docker).  
+Here are the steps to start the scenario's setup. Make sure you have already installed and built Unreal Engine 4.27, AirSim and PX4-Autopilot (no need to build PX4 if you are using Docker).  
 
 ### 3.1. Start Unreal Engine with AirSim plugin  
 
@@ -119,10 +119,74 @@ _To find Linux eth0 address, go to Terminal and run the command `ip a`. The addr
 	```bash
 	sudo ./docker_setup.sh
 
-![Docker setup](https://github.com/dukeb1212/uav-netsim/blob/master/image/docker/docker_setup.png)
+![Docker setup](https://github.com/dukeb1212/uav-netsim/blob/master/image/terminal/docker_setup.png)
 
 - Wait for the script to finish and then go back to Unreal Engine game screen. If the setup is done right, you should see the connect output on the Unreal Engine screen.
 
 ![UE Connected](https://github.com/dukeb1212/uav-netsim/blob/master/image/ue4.27_ui/ue_game_connected.png)
 
+</details>
+
+### 3.3. Testing
+
+<details>
+  <summary> Click here to expand </summary>
+
+Here are some test cases to verify and evaluate the performance of the setup.
+
+#### 3.3.1. Ping
+
+This is a basic way to check the network connection between UAV and GCS. To perform ping check, you need to use the command `docker exec` to enter the isolated Docker environment.
+
+- Enter the UAV (`uav2`) or the GCS (`uav1`).  
+
+    ```bash
+    docker exec -it uav2 bash
+
+- Use `ping` command to perform ping check with ICMP. To get addresses of the UAV and GCS, go back to the [Overview](#2-overview) section.  
+
+    ```bash
+    ping 10.0.0.1
+
+- Check the terminal output to see the ping result.
+
+![Ping result](https://github.com/dukeb1212/uav-netsim/blob/master/image/terminal/terminal_ping_result.png)
+
+#### 3.3.2. ROS 2 message
+
+Here we will test the ROS 2 setup inside the system. ROS 2 is installed inside every environment but will not be automatically activated each time you enter the environment.
+
+- First, we enter the UAV `uav2` environment.
+
+    ```bash
+    docker exec -it uav2 bash
+
+- Activate ROS 2.
+
+    ```bash
+    . install/setup.sh
+
+- Check the ROS 2 topics.
+
+    ```bash
+    ros2 topic list
+
+- You should see many topics like `drone_location`, `drone_command`, `/airsim_node/uav1/gps/gps`, etc. Here is some information about those topics.
+
+  - `drone_location`: position of the ns-3 node in the network simulation. It also contains the distance (m) from node's current position with the point `(0, 0, 0)` which is the position of the GCS. 
+
+  - `drone_command`: command from the GCS.  
+
+  - `/airsim_node/VEHICLE_NAME/gps/gps`: The current GPS coordinates of the UAV in the AirSim simulation environment.  
+
+  - `/airsim_node/origin_geo_point`: GPS coordinates corresponding to global NED frame. This is set in the AirSim's [settings.json](https://github.com/dukeb1212/uav-netsim/blob/master/settings.json) file under the `OriginGeopoint` key. This will also be the coordinates of the GCS.  
+
+  - For more information about AirSim ROS 2 topics list, checkout the page [AirSim ROS Wrapper](https://github.com/microsoft/AirSim/blob/main/docs/airsim_ros_pkgs.md)  
+
+- Try to get some messages from any topic, for example here we will use the `drone_location` topic.
+
+    ```bash
+    ros2 topic echo drone_location
+
+- The message should be on the terminal output after a few seconds. If you did not run any command to control the UAV, it should return the position `(5, 0, 0)` by default.
 </details>
