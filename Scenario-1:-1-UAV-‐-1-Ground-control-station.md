@@ -188,5 +188,5 @@ Here we will test the ROS 2 setup inside the system. ROS 2 is installed inside e
     ```bash
     ros2 topic echo drone_location
 
-- The message should be on the terminal output after a few seconds. If you did not run any command to control the UAV, it should return the position `(5, 0, 0)` by default.
+- The messages should be on the terminal output after a few seconds. If you did not run any command to control the UAV, it should return the position `(5, 0, 0)` by default.
 </details>
