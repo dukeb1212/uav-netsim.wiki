@@ -189,4 +189,99 @@ Here we will test the ROS 2 setup inside the system. ROS 2 is installed inside e
     ros2 topic echo drone_location
 
 - The messages should be on the terminal output after a few seconds. If you did not run any command to control the UAV, it should return the position `(5, 0, 0)` by default.
+
+#### 3.3.3. Running orbit mission
+
+To test the abilities of ns-3 network infrastructure, you can run a simple flight mission and capture information as you needed. Here we will setup a mission for the UAV to takeoff about 10m above the current position, then set a position as the orbit center on QGroundControl UI and run the orbit mission. If you are using the default setting of ns-3 Wi-Fi setup inside UAV NetSim, which is IEEE 802.11a, the orbit center should be placed 5-10m away from the takeoff position. This is to test the maximum range between the UAV and GCS to allow a clear communication. 
+Inside both UAV and GCS environments, there are a ROS 2 package to draw the current position of the UAV to a matplot figure in Python and store the result to the directory `uav-netsim/result` ordered by date. Make sure to run this package in both UAV and GCS environments as this will show the difference between the actual positions of the UAV (from the UAV itself) and the received positions by the GCS, then we can determine what will be the maximum range of the network.
+
+**QGroundControl Setup**
+- Go to [QGC Installation Guide](https://docs.qgroundcontrol.com/master/en/qgc-user-guide/getting_started/download_and_install.html) and follow the guide to install QGC to your OS.  
+
+- Start QGC, click the Q logo on the top left of the UI then choose `Application Settings`. Go to `Comm Links` tab, click the `Add` button, enter the information about the computer that running the setup. The default protocol and port of PX4 SITL is UDP and 18570. If you are running QGC on Windows with UAV NetSim on WSL 2, add the Linux `eth0` IP address to the `Server Addresses` field. Finally, scroll down and click the `OK` button to confirm the settings. Here is an example setting image of QGC:  
+
+![QGC Settings](https://github.com/dukeb1212/uav-netsim/blob/master/image/qgroundcontrol/qgc_settings.png)
+
+Here are the steps to run this test case.
+- Follow the Docker setup tutorial in [Running with Docker](#32-running-with-docker).
+
+- After the output 'Ground control connected' show on Unreal Engine UI, you can also run some previous tests to check the network setup.
+
+- Open QGroundControl, click the Q logo on the top left, go to `Comm Links` tab, choose the server running UAV NetSim and click the `Connect` button. Go back to the main QGC screen, you should see the connection on the top left and then it will be set to `Not Ready` flight mode.
+
+- Open a terminal, enter the UAV environment and activate ROS 2.
+
+    ```bash
+    docker exec -it uav2 bash
+    . install/setup.sh
+
+- Run the `ns3_drone_visualizer` package with `-f PREFIX` to prefix the result's name.
+
+    ```bash
+    ros2 run ns3_drone_visualizer position_csv.py -f drone
+
+- Wait for the output on terminal. If you see the GPS coordinates show up on the terminal, the script is running perfectly.
+
+- Open another terminal, enter the GCS environment and do the same as the UAV.
+
+    ```bash
+    docker exec -it uav1 bash
+    . install/setup.sh
+    ros2 run ns3_drone_visualizer position_csv.py -f ground_station
+
+- Go back to the QGroundControl screen, click the `Takeoff` button on the left menu then slide the bar on the top to confirm sending the command. You should see the UAV starting to fly in both QGC and Unreal Engine. Wait for the takeoff to finish (when it is set to `Hold` flight mode).  
+
+<p align="center">
+  <img src="https://github.com/dukeb1212/uav-netsim/blob/master/image/qgroundcontrol/qgc_takeoff_start.png" alt="QGC Takeoff" width="45%" />
+  <img src="https://github.com/dukeb1212/uav-netsim/blob/master/image/qgroundcontrol/qgc_takeoff_finish.png" alt="QGC Hold" width="45%" />
+</p>
+
+- Left click a point on QGC screen and choose `Orbit at location` to start the orbit mission at the chosen position. An orange circle will be drawn on the QGC screen and the UAV will follow that path.  
+
+<p align="center">
+  <img src="https://github.com/dukeb1212/uav-netsim/blob/master/image/qgroundcontrol/qgc_orbit.png" alt="QGC Orbit" width="45%" />
+  <img src="https://github.com/dukeb1212/uav-netsim/blob/master/image/qgroundcontrol/qgc_orbit_start.png" alt="QGC Orbit Path" width="45%" />
+</p>
+
+- Wait for the UAV to finish the circle or whenever you want to stop and click the `Return` button on the left menu of QGC screen to return the UAV to start position and finish the mission.  
+
+<p align="center">
+  <img src="https://github.com/dukeb1212/uav-netsim/blob/master/image/qgroundcontrol/qgc_return.png" alt="QGC Return"/>
+</p>
+
+- Wait for the landing process to finish (when it is set to `Disarmed/Not Ready` flight mode), go back to 2 terminals running ROS 2 python scripts, stop both processes by hitting `Ctrl + C`. Check the results written in CSV file inside the `uav-netsim/result` directory, there will be 2 files named `drone_CURRENT-DATE.csv` and `ground_station_CURRENT_DATE.csv` (or whatever names you set above). 
+
+- To draw the positions figure in Python, go back to the 2 environment terminals and run this command with the file's name you set to each environment.
+
+    ```bash
+    ./src/ns3_drone_visualizer/3d_visualizer.py -f ./result/2024-11-14/drone_16-24-45.csv
+
+- There will be 7 images taken at different angles of the figure in the `result` directory. Below is an example result from a previous test; we can see that there are some positions that are outside of the network range and could not be captured by the GCS.  
+
+  - UAV result
+
+  <p align="center">
+    <img src="https://github.com/dukeb1212/uav-netsim/blob/master/result/2024-11-06/drone_01-05-21_view_1.png" alt="UAV View 1" width="13%" />
+    <img src="https://github.com/dukeb1212/uav-netsim/blob/master/result/2024-11-06/drone_01-05-21_view_2.png" alt="UAV View 2" width="13%" />
+    <img src="https://github.com/dukeb1212/uav-netsim/blob/master/result/2024-11-06/drone_01-05-21_view_3.png" alt="UAV View 3" width="13%" />
+    <img src="https://github.com/dukeb1212/uav-netsim/blob/master/result/2024-11-06/drone_01-05-21_view_4.png" alt="UAV View 4" width="13%" />
+    <img src="https://github.com/dukeb1212/uav-netsim/blob/master/result/2024-11-06/drone_01-05-21_view_5.png" alt="UAV View 5" width="13%" />
+    <img src="https://github.com/dukeb1212/uav-netsim/blob/master/result/2024-11-06/drone_01-05-21_view_6.png" alt="UAV View 6" width="13%" />
+    <img src="https://github.com/dukeb1212/uav-netsim/blob/master/result/2024-11-06/drone_01-05-21_view_7.png" alt="UAV View 7" width="13%" />
+  </p>  
+
+  - GCS result
+
+  <p align="center">
+    <img src="https://github.com/dukeb1212/uav-netsim/blob/master/result/2024-11-06/ground_control_01-05-20_view_1.png" alt="GCS View 1" width="13%" />
+    <img src="https://github.com/dukeb1212/uav-netsim/blob/master/result/2024-11-06/ground_control_01-05-20_view_2.png" alt="GCS View 2" width="13%" />
+    <img src="https://github.com/dukeb1212/uav-netsim/blob/master/result/2024-11-06/ground_control_01-05-20_view_3.png" alt="GCS View 3" width="13%" />
+    <img src="https://github.com/dukeb1212/uav-netsim/blob/master/result/2024-11-06/ground_control_01-05-20_view_4.png" alt="GCS View 4" width="13%" />
+    <img src="https://github.com/dukeb1212/uav-netsim/blob/master/result/2024-11-06/ground_control_01-05-20_view_5.png" alt="GCS View 5" width="13%" />
+    <img src="https://github.com/dukeb1212/uav-netsim/blob/master/result/2024-11-06/ground_control_01-05-20_view_6.png" alt="GCS View 6" width="13%" />
+    <img src="https://github.com/dukeb1212/uav-netsim/blob/master/result/2024-11-06/ground_control_01-05-20_view_7.png" alt="GCS View 7" width="13%" />
+  </p>
+
+- To close the setup, exit all the terminals, QGC and Unreal Engine. Under the `uav-netsim` directory, run the command `docker compose down`.
 </details>
+
