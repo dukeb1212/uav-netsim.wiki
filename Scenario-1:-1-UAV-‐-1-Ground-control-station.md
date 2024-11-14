@@ -203,9 +203,9 @@ Inside both UAV and GCS environments, there is a ROS 2 package to draw the curre
 ![QGC Settings](https://github.com/dukeb1212/uav-netsim/blob/master/image/qgroundcontrol/qgc_settings.png)
 
 Here are the steps to run this test case.
-- Follow the Docker setup tutorial in [Running with Docker](#32-running-with-docker).
+- Follow the Unreal Engine and Docker setup tutorial in [Start Unreal Engine with AirSim plugin](#31-start-unreal-engine-with-airsim-plugin) and [Running with Docker](#32-running-with-docker).
 
-- After the output 'Ground control connected' show on Unreal Engine UI, you can also run some previous tests to check the network setup.
+- After the output `Ground control connected` show on Unreal Engine UI, you can also run some previous tests to check the network setup.
 
 - Open QGroundControl, click the Q logo on the top left, go to `Comm Links` tab, choose the server running UAV NetSim and click the `Connect` button. Go back to the main QGC screen, you should see the connection on the top left and then it will be set to `Not Ready` flight mode.
 
