@@ -16,7 +16,10 @@ In this scenario, we will simulate a simple setup with one ground control statio
 
 This setup is designed for testing basic network functionality and verifying real-time communication between the UAV and the GCS. The ns-3 simulator will create an ad hoc network using the IEEE 802.11a Wi-Fi model, and ns-3's TAP bridge module will connect the TAP devices in each environment, allowing packet-level communication through ns-3’s virtual network.
 
-Here is the basic illustrator of scenario 1:
+Here is the basic illustrator of scenario 1:  
+
+![Scenario 1](https://github.com/dukeb1212/uav-netsim/blob/master/image/Scenario1.png)
+
 ### 2.2. Components
 - Ground control station: 
   - Name (Docker container or Linux network namespace): `uav1`
