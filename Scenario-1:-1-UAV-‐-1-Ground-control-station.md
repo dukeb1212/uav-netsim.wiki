@@ -285,3 +285,13 @@ Here are the steps to run this test case.
 - To close the setup, exit all the terminals, QGC and Unreal Engine. Under the `uav-netsim` directory, run the command `docker compose down`.
 </details>
 
+## 4. What to do
+Above is the overview and tutorial of the most basic scenario in UAV NetSim. You can take it further by developing or improving the scenario with some of these suggestions:
+- **Change the ns-3 simulator parameters:** Go to the file `uav-netsim/src/uav_gs/src/uav_gs.cpp` and change the ns-3 setup there as you needed.  
+
+- **Running more complex missions to evaluate the setup:** QGroundControl or PX4-Autopilot allows users to create and run complex mission. Checkout their official website to learn how to setup those.  
+
+- **Capture more information from the simulation:** UAV's position is only one of the many useful types of information that you can get from the UAV NetSim simulation. Based on the file `uav-netsim/src/ns3_drone_visualizer/scripts/position_csv.py`, you can create more functions and methods to capture other information like network latency, message drop rate, etc. using ROS 2 pub-sub system.  
+
+- **Change the capture image script:** You can modify the capture image Python script in `uav-netsim/src/ns3_drone_visualizer/3d_visualizer.py` for a more dynamic result. For example, adding/changing the image capture angles can provide more information about the mission, or adding methods to keep the visualizer alive for real-time visualizing.
+
