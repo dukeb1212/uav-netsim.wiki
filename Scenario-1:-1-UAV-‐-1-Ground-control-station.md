@@ -192,8 +192,8 @@ Here we will test the ROS 2 setup inside the system. ROS 2 is installed inside e
 
 #### 3.3.3. Running orbit mission
 
-To test the abilities of ns-3 network infrastructure, you can run a simple flight mission and capture information as you needed. Here we will setup a mission for the UAV to takeoff about 10m above the current position, then set a position as the orbit center on QGroundControl UI and run the orbit mission. If you are using the default setting of ns-3 Wi-Fi setup inside UAV NetSim, which is IEEE 802.11a, the orbit center should be placed 5-10m away from the takeoff position. This is to test the maximum range between the UAV and GCS to allow a clear communication. 
-Inside both UAV and GCS environments, there are a ROS 2 package to draw the current position of the UAV to a matplot figure in Python and store the result to the directory `uav-netsim/result` ordered by date. Make sure to run this package in both UAV and GCS environments as this will show the difference between the actual positions of the UAV (from the UAV itself) and the received positions by the GCS, then we can determine what will be the maximum range of the network.
+To test the abilities of ns-3 network infrastructure, you can run a simple flight mission and capture information as you needed. Here we will setup a mission for the UAV to takeoff about 10m above the current position, then set a position as the orbit center on QGroundControl UI and run the orbit mission. If you are using the default setting of ns-3 Wi-Fi setup inside UAV NetSim, which is IEEE 802.11a, the orbit center should be placed 5-10m away from the takeoff position. This is to test the maximum range between the UAV and GCS to allow a clear communication.  
+Inside both UAV and GCS environments, there is a ROS 2 package to draw the current position of the UAV to a matplot figure in Python and store the result to the directory `uav-netsim/result` ordered by date. Make sure to run this package in both UAV and GCS environments as this will show the difference between the actual positions of the UAV (from the UAV itself) and the received positions by the GCS, then we can determine what will be the maximum range of the network.  
 
 **QGroundControl Setup**
 - Go to [QGC Installation Guide](https://docs.qgroundcontrol.com/master/en/qgc-user-guide/getting_started/download_and_install.html) and follow the guide to install QGC to your OS.  
@@ -289,7 +289,7 @@ Here are the steps to run this test case.
 Above is the overview and tutorial of the most basic scenario in UAV NetSim. You can take it further by developing or improving the scenario with some of these suggestions:
 - **Change the ns-3 simulator parameters:** Go to the file `uav-netsim/src/uav_gs/src/uav_gs.cpp` and change the ns-3 setup there as you needed.  
 
-- **Running more complex missions to evaluate the setup:** QGroundControl or PX4-Autopilot allows users to create and run complex mission. Checkout their official website to learn how to setup those.  
+- **Running more complex missions to evaluate the setup:** QGroundControl or PX4-Autopilot allows users to create and run complex missions. Checkout their official website to learn how to setup those.  
 
 - **Capture more information from the simulation:** UAV's position is only one of the many useful types of information that you can get from the UAV NetSim simulation. Based on the file `uav-netsim/src/ns3_drone_visualizer/scripts/position_csv.py`, you can create more functions and methods to capture other information like network latency, message drop rate, etc. using ROS 2 pub-sub system.  
 
